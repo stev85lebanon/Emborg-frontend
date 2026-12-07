@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 const MARKETS = ['Singapore', 'Malaysia', 'South Korea', 'Philippines', 'Thailand', 'Other'];
 const SEGMENTS = ['Restaurant', 'Bakery', 'QSR', 'Catering', 'Other foodservice'];
 const INTERESTS = [['cheese', 'Cheese'], ['cream', 'Cream'], ['milk', 'Milk'], ['butter', 'Butter'], ['yoghurt', 'Yoghurt & sour cream']];
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const API_BASE_URL = import.meta.env.PROD ? '' : (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 
 async function api(path, options = {}) {
   const { headers = {}, ...requestOptions } = options;
@@ -268,7 +268,7 @@ export default function App() {
   const slug = isProductPage ? path.split('/').filter(Boolean).at(-1) : '';
   useEffect(() => {
     api('/auth/me').then(({ customer: current }) => { setCustomer(current); setFavoriteIds(current?.favoriteProductIds || []); }).catch(() => {}).finally(() => setAuthReady(true));
-    api('/products').then(setProducts).catch((error) => setProductsError(error.message)).finally(() => setProductsReady(true));
+    api('/products').then((items) => { if (!Array.isArray(items)) throw new Error('The API did not return a product list.'); setProducts(items); }).catch((error) => setProductsError(error.message)).finally(() => setProductsReady(true));
   }, []);
   useEffect(() => { localStorage.setItem('emborg-prototype-cart', JSON.stringify(cart)); }, [cart]);
   async function logout() { try { await api('/auth/logout', { method: 'POST' }); } finally { setCustomer(null); setFavoriteIds([]); window.location.href = '/'; } }

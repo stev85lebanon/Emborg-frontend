@@ -15,10 +15,10 @@ Run the backend separately from `../backend/`.
 - Build: `npm run build`
 - Preview the build: `npm run preview`
 
-For a separate production deployment, set `VITE_API_BASE_URL` to the backend's public origin at build time, for example `https://your-api.example.com`. Do not add database credentials or other secrets to frontend environment variables; Vite values are public in the built JavaScript.
+The production build calls `/api` on the frontend domain. `vercel.json` forwards those requests to the Render API, keeping the browser session cookie first-party. Do not set `VITE_API_BASE_URL` in Vercel; production builds intentionally use the same-origin proxy. Never add database credentials or other secrets to frontend environment variables.
 
-## Render Static Site
+## Vercel deployment
 
-The `render.yaml` in this folder configures the frontend as a separate Render Static Site. Select this file as the Blueprint file when creating the service. Confirm the `VITE_API_BASE_URL` value points to the deployed backend. Render builds the Vite app and publishes `dist/`.
+Import the frontend repository into Vercel and set the project root to this folder (or leave it blank if this folder is the repository root). Vercel builds the Vite app. The `vercel.json` file proxies `/api/*` to `https://emborg-backend.onrender.com/api/*` and routes page paths to the React app. The backend's `CLIENT_ORIGIN` must exactly match the Vercel production origin.
 
-The frontend sends credentialed requests. The backend must allow this exact frontend origin. For reliable session cookies across separate services, use frontend and API hostnames under a custom domain you control (for example `app.example.com` and `api.example.com`). Separate provider-hosted domains can be treated as third-party cookies and blocked by browser privacy settings.
+Do not set `VITE_API_BASE_URL` in Vercel; the production build uses the same-origin `/api` path. For local development, that variable can point directly at an API, although cross-site session cookies may be blocked by browser privacy settings.
